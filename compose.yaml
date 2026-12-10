@@ -1,0 +1,51 @@
+
+services:
+
+  db:
+
+    image: mysql:8.4
+
+    environment:
+
+      MYSQL_ROOT_PASSWORD: secret
+
+      MYSQL_DATABASE: tasks_db
+
+    volumes:
+
+      - db_data:/var/lib/mysql
+
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+
+
+  web:
+
+    build: .
+
+    depends_on:
+
+      - db
+
+    restart: unless-stopped
+
+    ports:
+
+      - "5000:5000"
+
+    environment:
+
+      DB_HOST: db
+
+      DB_USER: root
+
+      DB_PASSWORD: secret
+
+      DB_NAME: tasks_db
+
+
+
+volumes:
+
+  db_data:
+

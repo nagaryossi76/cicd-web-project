@@ -1,5 +1,17 @@
 
-FROM httpd:2.4
+FROM python:3.12-slim
 
-COPY index.html /usr/local/apache2/htdocs/index.html
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+USER 1000
+
+CMD ["python", "app.py"]
 
