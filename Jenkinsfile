@@ -104,25 +104,7 @@ pipeline {
 
 		    docker rm -f ${WEB_CONTAINER} 2>/dev/null || true
 
-                    docker run -d 
-
-                      --name ${WEB_CONTAINER} 
-
-                      --network ${NETWORK_NAME} 
-
-                      --restart unless-stopped 
-
-                      -p 5000:5000 
-
-                      -e DB_HOST=db 
-
-                      -e DB_USER=root
-
-                      -e DB_PASSWORD=secret 
-
-                      -e DB_NAME=tasks_db 
-
-                      ${IMAGE_NAME}:latest
+                    docker run -d --name ${WEB_CONTAINER} --network ${NETWORK_NAME} --restart unless-stopped -p 5000:5000 -e DB_HOST=db -e DB_USER=root -e DB_PASSWORD=secret -e DB_NAME=tasks_db ${IMAGE_NAME}:latest
 
 
 
