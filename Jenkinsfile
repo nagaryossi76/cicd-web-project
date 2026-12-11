@@ -80,21 +80,21 @@ pipeline {
 
                         docker rm -f ${DB_CONTAINER} 2>/dev/null || true
 
-                        docker run -d \
+                        docker run -d 
 
-                          --name ${DB_CONTAINER} \
+                          --name ${DB_CONTAINER} 
 
-                          --network ${NETWORK_NAME} \
+                          --network ${NETWORK_NAME} 
 
-                          --network-alias db \
+                          --network-alias db 
 
-                          -e MYSQL_ROOT_PASSWORD=secret \
+                          -e MYSQL_ROOT_PASSWORD=secret 
 
-                          -e MYSQL_DATABASE=tasks_db \
+                          -e MYSQL_DATABASE=tasks_db 
 
-                          -v cicd-web-project_db_data:/var/lib/mysql \
+                          -v cicd-web-project_db_data:/var/lib/mysql 
 
-                          -v "$(pwd)/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
+                          -v "$(pwd)/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" 
 
                           mysql:8.4
 
@@ -104,23 +104,23 @@ pipeline {
 
 		    docker rm -f ${WEB_CONTAINER} 2>/dev/null || true
 
-                    docker run -d \
+                    docker run -d 
 
-                      --name ${WEB_CONTAINER} \
+                      --name ${WEB_CONTAINER} 
 
-                      --network ${NETWORK_NAME} \
+                      --network ${NETWORK_NAME} 
 
-                      --restart unless-stopped \
+                      --restart unless-stopped 
 
-                      -p 5000:5000 \
+                      -p 5000:5000 
 
-                      -e DB_HOST=db \
+                      -e DB_HOST=db 
 
-                      -e DB_USER=root \
+                      -e DB_USER=root
 
-                      -e DB_PASSWORD=secret \
+                      -e DB_PASSWORD=secret 
 
-                      -e DB_NAME=tasks_db \
+                      -e DB_NAME=tasks_db 
 
                       ${IMAGE_NAME}:latest
 
