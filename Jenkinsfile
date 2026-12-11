@@ -14,6 +14,20 @@ pipeline {
 
 
 
+    environment {
+
+        IMAGE_NAME = 'cicd-web-project-web'
+
+        WEB_CONTAINER = 'cicd-web-project-web-1'
+
+        DB_CONTAINER = 'cicd-web-project-db-1'
+
+        NETWORK_NAME = 'cicd-web-project_default'
+
+    }
+
+
+
     stages {
 
         stage('Checkout') {
@@ -28,9 +42,8 @@ pipeline {
 
         }
 
-
-
-        stage('Test') {
+	
+	stage('Test') {
 
             steps {
 
@@ -40,38 +53,38 @@ pipeline {
 
         }
 
-	
-	stage('Build') {
+
+
+        stage('Build') {
 
             steps {
 
-                sh 'docker build -t cicd-web-project-web:${BUILD_NUMBER} -t cicd-web-project-web:latest .'
+                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
 
             }
 
         }
 
-
-
-        stage('Deploy') {
+	
+	stage('Deploy') {
 
             steps {
 
                 sh '''
 
-                    docker network inspect cicd-web-project_default >/dev/null 2>&1 || docker network create cicd-web-project_default
+                    docker network inspect ${NETWORK_NAME} >/dev/null 2>&1 || docker network create ${NETWORK_NAME}
 
 
 
-                    if ! docker ps -q -f name=^/cicd-web-project-db-1$ | grep -q .; then
+                    if ! docker ps -q -f name=^/${DB_CONTAINER}$ | grep -q .; then
 
-                        docker rm -f cicd-web-project-db-1 2>/dev/null || true
+                        docker rm -f ${DB_CONTAINER} 2>/dev/null || true
 
                         docker run -d \
 
-                          --name cicd-web-project-db-1 \
+                          --name ${DB_CONTAINER} \
 
-                          --network cicd-web-project_default \
+                          --network ${NETWORK_NAME} \
 
                           --network-alias db \
 
@@ -81,19 +94,21 @@ pipeline {
 
                           -v cicd-web-project_db_data:/var/lib/mysql \
 
-                          -v "$(pwd)/init.sql:/docker-entrypoint-initdb..d/init.sql:ro" \
+                          -v "$(pwd)/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
 
                           mysql:8.4
-			sleep 12
+
+                        sleep 12
 
                     fi
-		     docker rm -f cicd-web-project-web-1 2>/dev/null || true
+
+		    docker rm -f ${WEB_CONTAINER} 2>/dev/null || true
 
                     docker run -d \
 
-                      --name cicd-web-project-web-1 \
+                      --name ${WEB_CONTAINER} \
 
-                      --network cicd-web-project_default \
+                      --network ${NETWORK_NAME} \
 
                       --restart unless-stopped \
 
@@ -107,7 +122,7 @@ pipeline {
 
                       -e DB_NAME=tasks_db \
 
-                      cicd-web-project-web:latest
+                      ${IMAGE_NAME}:latest
 
 
 
@@ -139,5 +154,4 @@ pipeline {
 
     }
 
-}	      
-        
+}
