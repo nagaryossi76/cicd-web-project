@@ -14,6 +14,10 @@ pipeline {
 
 
 
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     environment {
 
         IMAGE_NAME = 'cicd-web-project-web'
